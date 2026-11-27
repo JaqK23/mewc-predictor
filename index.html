@@ -195,6 +195,9 @@ footer{margin-top:40px;color:var(--muted);font-size:.85rem}
 .tierh{position:sticky;top:0;z-index:1;background:#eef4f7;font:700 .78rem var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);padding:7px 12px;border-bottom:1px solid var(--line)}
 .tierh span{text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600;margin-left:6px}
 .badge.tierb{background:#0a9a96}
+.tab{position:relative}
+.ecount{position:absolute;top:10px;right:12px;font:700 .75rem var(--body);background:var(--navy);color:#fff;border-radius:999px;padding:2px 9px}
+.tab.t-final .ecount{background:#fff;color:var(--navy)}
 .tab.closed{opacity:.55;filter:grayscale(1);background:#eef2f5}
 .tab.closed .cc{color:#6a7d8e}
 .tab[aria-pressed=true].closed{opacity:.75}
@@ -663,7 +666,7 @@ const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home");
 /* ---------- game cards ---------- */
 const tabs=$("tabs");
 ["lcqr","qf","final"].map(k=>SW[k]).forEach(s=>{const b=document.createElement("button");b.type="button";b.className="tab t-"+s.key;b.dataset.k=s.key;
-  b.innerHTML=`<span class="cn">Game ${s.no}${s.key==="final"?" · Main":""}</span><b>${esc(s.head)}</b><span class="cw">${esc(s.when)}</span><span class="cc"></span>`;
+  b.innerHTML=`<span class="ecount" data-k="${s.key}" hidden></span><span class="cn">Game ${s.no}${s.key==="final"?" · Main":""}</span><b>${esc(s.head)}</b><span class="cw">${esc(s.when)}</span><span class="cc"></span>`;
   b.addEventListener("click",()=>choose(s.key));tabs.appendChild(b)});
 
 /* ---------- route diagram (reverse sankey), drawn only as far as the chosen game ---------- */
@@ -1023,13 +1026,14 @@ $("submit").addEventListener("click",async()=>{
   else st.textContent=(r&&r.error)||"Could not send. Check your connection and try again.";
 });
 
+function counts(){document.querySelectorAll(".ecount").forEach(el=>{if(!loaded){el.hidden=true;return}const n=DATA.entries.filter(e=>e.sweep===el.dataset.k).length;el.textContent=n+(n===1?" entry":" entries");el.hidden=false})}
 /* network */
 async function post(o){try{const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(o)});return await r.json()}catch(_){return null}}
 async function refresh(){
   if(!API_URL){board();entryState();return}
   try{const r=await fetch(API_URL+(API_URL.includes("?")?"&":"?")+"t="+Date.now());const d=await r.json();
     if(d&&d.ok){DATA={entries:d.entries||[],attendance:d.attendance||[],results:d.results||[]};loaded=true;applyAttendance();layout();renderPick();renderTable();if(pinned)setPin(pinned)}}catch(_){}
-  board();entryState();
+  board();entryState();counts();
 }
 
 document.addEventListener("click",e=>{if(e.target.closest(".tab"))setTimeout(()=>{tick();board();$("estat").dataset.msg="";$("estat").textContent="";entryState()},0)});
