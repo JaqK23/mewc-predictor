@@ -638,8 +638,8 @@ function updateTabs(){[...tabs.children].forEach(b=>{const c=isClosed(b.dataset.
 
 /* ---------- the three games ---------- */
 const SW={
- final:{key:"final",no:3,name:"Final",head:"Final: top five, in order",when:"Wed 2 Dec, 6:30 pm Las Vegas time",close:"Closes Wed 2 Dec, 5 pm UK",ordered:true,
-  rules:"The final has 12 players. Name the five you think will finish highest, in order. Right player in the right place scores 10, 8, 6, 4 and 2 for 1st to 5th. A right player in the wrong place scores 1. Perfect score 30. A bonus goes to whoever calls the most finalists. Winner gets 🍪🍪🍪 and bragging rights.",
+ final:{key:"final",no:3,name:"Final",head:"Final: top six, in order",when:"Wed 2 Dec, 6:30 pm Las Vegas time",close:"Closes Wed 2 Dec, 5 pm UK",ordered:true,
+  rules:"The final has 12 players. Name the six you think will finish highest, in order. Right player in the right place scores 12, 10, 8, 6, 4 and 2 for 1st to 6th. A top-six player in the wrong place scores 1. Perfect score 42. A bonus goes to whoever calls the most finalists. Winner gets 🍪🍪🍪 and bragging rights.",
   stage:3,pool:p=>true,pick:p=>p.fin>=1&&p.st!=="home",y:"fin",size:"wc",ylab:"Chance of reaching the final",slab:"Dot size is chance of winning the title",sortKey:"wc"},
  qf:{key:"qf",no:2,name:"Quarter-final",head:"Quarter-final: one per tier",when:"Tue 1 Dec, 8:15 pm Las Vegas time",close:"Closes Tue 1 Dec, 5 pm UK",ordered:false,
   rules:"The quarter-final has 98 players, about 42 of whom come through Monday's LCQR. Pick five players from the LCQR hopefuls and the quarter-finalists. Pick one player from each of the five tiers: Tier 1 is the five favourites, Tier 5 the long shots. Your total is the sum of your five players' quarter-final scores. Highest total wins. A player who does not reach the quarter-final scores 0. Winner gets 🍪🍪 and bragging rights.",
@@ -697,7 +697,7 @@ function route(stage){
     o.push(tx(190+sb+8,Y[2]-44,"8 straight in",12,700));o.push(tx(190+sb+8,Y[2]-30,"group winners and the",11,500,MUT));o.push(tx(190+sb+8,Y[2]-17,"European Open champion",11,500,MUT));
     o.push(tx(se+10,Y[2]+12,"Semi-finals · Wed 2 Dec",13,700));o.push(tx(se+10,Y[2]+27,"24 players, 12 go on",12,500,MUT));
     o.push(rect(fx,Y[3],fw,H,TEAL));
-    o.push(tx(fx+fw+10,Y[3]+12,"Final · Wed 2 Dec",13,700));o.push(tx(fx+fw+10,Y[3]+27,"12 players, top five count",12,500,MUT));
+    o.push(tx(fx+fw+10,Y[3]+12,"Final · Wed 2 Dec",13,700));o.push(tx(fx+fw+10,Y[3]+27,"12 players, top six count",12,500,MUT));
     h=Y[3]+H+20;
   }
   return `<svg viewBox="0 0 360 ${h}" role="img" aria-label="How players reach this round" font-family="inherit">${o.join("")}</svg>`;
@@ -766,7 +766,7 @@ cv.addEventListener("click",e=>{const[mx,my]=pos(e);const o=nearest(mx,my);if(o)
 function setPin(p){
   pinned=p;const s=S();const pool=poolOf();
   const r=pool.slice().sort((a,b)=>b.rating-a.rating).indexOf(p)+1;
-  const pt=tierOf(p),can=(tiered()?!!pt:true)&&s.pick(p)&&!isClosed(cur),dup=mine[cur].includes(p.name),full=mine[cur].length>=5,tt=pt&&!dup&&tierTaken(pt);
+  const pt=tierOf(p),can=(tiered()?!!pt:true)&&s.pick(p)&&!isClosed(cur),dup=mine[cur].includes(p.name),full=mine[cur].length>=NPICK(),tt=pt&&!dup&&tierTaken(pt);
   pin.innerHTML=`<div class="pin-top"><div><h3>${esc(disp(p))}</h3><span class="muted">${esc([p.country,p.via].filter(Boolean).join(" · ")||TAGS[p.t].n)}${p.st==="tbc"?" · not confirmed for Vegas":""}${p.st==="home"?" · staying home":""}</span></div>
   <button class="add" type="button" id="pinadd" ${(!can||dup||full||tt)?"disabled":""}>${dup?"In my picks":tt?`Tier ${pt} already picked`:can?(pt?`Add to my picks (Tier ${pt})`:"Add to my picks"):"Not available"}</button></div>
   ${BLURB[p.name]?`<span>${esc(BLURB[p.name])}</span>`:""}
@@ -777,12 +777,13 @@ function setPin(p){
 
 /* ---------- my picks ---------- */
 const mine={final:[],qf:[],lcqr:[]};
-const POINTS=[10,8,6,4,2];
+const POINTS=[12,10,8,6,4,2];
+const NPICK=(k=cur)=>k==="final"?6:5;
 const slotsEl=$("slots"),mineTa=$("mine"),plist=$("picklist"),pq=$("pq"),uncEl=$("unc");
-function addPick(n){const m=mine[cur],p=byNm(n),t=tierOf(p);if(isClosed(cur)||m.length>=5||m.includes(n)||!p)return;if(tiered()){if(!t||tierTaken(t))return}else if(!S().pick(p))return;m.push(n);if(!S().ordered)m.sort((a,b)=>tierOf(byNm(a))-tierOf(byNm(b)));renderFive()}
+function addPick(n){const m=mine[cur],p=byNm(n),t=tierOf(p);if(isClosed(cur)||m.length>=NPICK()||m.includes(n)||!p)return;if(tiered()){if(!t||tierTaken(t))return}else if(!S().pick(p))return;m.push(n);if(!S().ordered)m.sort((a,b)=>tierOf(byNm(a))-tierOf(byNm(b)));renderFive()}
 function renderFive(){
   const s=S(),m=mine[cur];slotsEl.innerHTML="";
-  for(let i=0;i<5;i++){const li=document.createElement("li");const n=s.ordered?m[i]:m.find(x=>tierOf(byNm(x))===i+1);li.className="slot"+(n?" full":"");
+  for(let i=0;i<NPICK();i++){const li=document.createElement("li");const n=s.ordered?m[i]:m.find(x=>tierOf(byNm(x))===i+1);li.className="slot"+(n?" full":"");
     li.innerHTML=`<span class="n">${i+1}${s.ordered?`<small class="pts">${POINTS[i]} pts</small>`:""}</span><span class="nm${n?"":" empty"}">${n?esc(short(n))+(tiered()?` <span class="badge tierb">Tier ${tierOf(byNm(n))}</span>`:""):(s.ordered?"Empty":`Tier ${i+1}: empty`)}</span><span class="tools">${n?((s.ordered?`<button type="button" data-a="up" data-i="${i}" aria-label="Move up">↑</button><button type="button" data-a="down" data-i="${i}" aria-label="Move down">↓</button>`:"")+`<button type="button" data-a="del" data-i="${i}" aria-label="Remove">×</button>`):""}</span>`;slotsEl.appendChild(li)}
   mineTa.value=m.length?(`My picks for Game ${s.no} (${s.name}):\n`+m.map((n,i)=>s.ordered?`${i+1}. ${short(n)}`:`Tier ${tierOf(byNm(n))}: ${short(n)}`).join("\n")):"";
   renderPick();if(pinned)setPin(pinned);
@@ -800,7 +801,7 @@ function renderPick(){
   plist.innerHTML="";let last=0;
   list.forEach(p=>{const t=tierOf(p);
     if(tr&&t!==last){last=t;const h=document.createElement("div");h.className="tierh";const got=m.find(n=>tierOf(byNm(n))===t);h.innerHTML=`Tier ${t}${t===1?" · favourites":t===5?" · long shots":""}${got?` <span>picked: ${esc(short(got))}</span>`:""}`;plist.appendChild(h)}
-    const b=document.createElement("button");b.type="button";b.disabled=isClosed(cur)||m.includes(p.name)||m.length>=5||(tr&&tierTaken(t));
+    const b=document.createElement("button");b.type="button";b.disabled=isClosed(cur)||m.includes(p.name)||m.length>=NPICK()||(tr&&tierTaken(t));
     b.innerHTML=`<span>${esc(disp(p))}<span class="badge" style="background:${TAGS[p.t].k}">${TAGS[p.t].n}</span>${p.st==="tbc"?' <span class="badge" style="background:#d98a1c">not confirmed</span>':""}</span><small>${s.y==="fin"?"Final":"Semis"} ${fmtPct(p[s.y])} · ${sgn(p.rating)}</small>`;
     b.addEventListener("click",()=>addPick(p.name));plist.appendChild(b)});
   if(!list.length)plist.innerHTML='<div style="padding:12px" class="muted">No match.</div>';
@@ -892,7 +893,7 @@ $("dl").addEventListener("click",async()=>{
 function choose(k,fromHash){
   cur=k;const s=S();
   [...tabs.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));updateTabs();
-  $("rules").innerHTML=`<b>${esc(s.head)}</b><p>${esc(s.rules)}</p>${s.ordered?'<div class="points"><i><em>1st</em>10</i><i><em>2nd</em>8</i><i><em>3rd</em>6</i><i><em>4th</em>4</i><i><em>5th</em>2</i><i><em>wrong place</em>1</i></div>':""}<p class="muted">${esc(s.when)}. ${esc(closeTxt(k))}. ${esc(leftTxt(k))}.</p>`;
+  $("rules").innerHTML=`<b>${esc(s.head)}</b><p>${esc(s.rules)}</p>${s.ordered?'<div class="points"><i><em>1st</em>12</i><i><em>2nd</em>10</i><i><em>3rd</em>8</i><i><em>4th</em>6</i><i><em>5th</em>4</i><i><em>6th</em>2</i><i><em>wrong place</em>1</i></div>':""}<p class="muted">${esc(s.when)}. ${esc(closeTxt(k))}. ${esc(leftTxt(k))}.</p>`;
   $("route").innerHTML=route(s.stage);
   $("rkey").innerHTML=(s.stage>1?'<span><i style="background:#0a9a96"></i>Came through from the round before</span><span><i style="background:#0b2a4a"></i>Straight in</span>':'<span><i style="background:#0a9a96"></i>Goes through</span>')+'<span><i style="background:#d3e0e9"></i>Does not go through</span>';
   $("pool-n").textContent=poolOf().length;
@@ -947,7 +948,7 @@ function scored(k){
   if(!res.length)return null;
   const R={};res.forEach(r=>R[norm(r.player)]=r);
   return e=>{let t=0,called=0,pts=0,best=0;(e.picks||[]).forEach((n,i)=>{const r=R[norm(n)];if(!r)return;const p=Number(r.points)||0;pts+=p;best=Math.max(best,p);
-    if(k==="final"){called++;if(r.place===i+1)t+=POINTS[i];else if(r.place>=1&&r.place<=5)t+=1}});
+    if(k==="final"){called++;if(r.place===i+1)t+=POINTS[i];else if(r.place>=1&&r.place<=6)t+=1}});
     if(k!=="final")t=pts;return{t,called,pts,best,time:e.t||0}};
 }
 const cmp=k=>(a,b)=>b.t-a.t||(k==="final"?(b.called-a.called||b.pts-a.pts):(b.best-a.best))||a.time-b.time;
@@ -1013,7 +1014,7 @@ $("submit").addEventListener("click",async()=>{
   const k=cur,st=$("estat"),name=$("ename").value.trim(),team=$("eteam").value.trim();
   st.dataset.msg="1";
   if(!name){st.textContent="Add your name first.";return}
-  if(mine[k].length!==5){st.textContent="Pick five players first.";return}
+  if(mine[k].length!==NPICK(k)){st.textContent="Pick "+(NPICK(k)===6?"six":"five")+" players first.";return}
   store.set("mewc-name",name);store.set("mewc-team",team);
   $("submit").disabled=true;st.textContent="Sending...";
   const r=await post({type:"entry",sweep:k,name,team,picks:mine[k]});
