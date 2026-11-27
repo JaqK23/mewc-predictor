@@ -643,7 +643,7 @@ function updateTabs(){[...tabs.children].forEach(b=>{const c=isClosed(b.dataset.
 const SW={
  final:{key:"final",no:3,name:"Final",head:"Final: top six, in order",when:"Wed 2 Dec, 6:30 pm Las Vegas time",close:"Closes Wed 2 Dec, 5 pm UK",ordered:true,
   rules:"The final has 12 players. Name the six you think will finish highest, in order. Right player in the right place scores 12, 10, 8, 6, 4 and 2 for 1st to 6th. A top-six player in the wrong place scores 1. Perfect score 42. A bonus goes to whoever calls the most finalists. Winner gets 🍪🍪🍪 and bragging rights.",
-  stage:3,pool:p=>true,pick:p=>p.fin>=1&&p.st!=="home",y:"fin",size:"wc",ylab:"Chance of reaching the final",slab:"Dot size is chance of winning the title",sortKey:"wc"},
+  stage:3,pool:p=>true,pick:p=>p.st!=="home",y:"fin",size:"wc",ylab:"Chance of reaching the final",slab:"Dot size is chance of winning the title",sortKey:"wc"},
  qf:{key:"qf",no:2,name:"Quarter-final",head:"Quarter-final: one per tier",when:"Tue 1 Dec, 8:15 pm Las Vegas time",close:"Closes Tue 1 Dec, 5 pm UK",ordered:false,
   rules:"The quarter-final has 98 players, about 42 of whom come through Monday's LCQR. Pick five players from the LCQR hopefuls and the quarter-finalists. Pick one player from each of the five tiers: Tier 1 is the five favourites, Tier 5 the long shots. Your total is the sum of your five players' quarter-final scores. Highest total wins. A player who does not reach the quarter-final scores 0. Winner gets 🍪🍪 and bragging rights.",
   stage:2,pool:p=>p.t!=="S",pick:p=>p.t!=="S"&&p.st!=="home",y:"sf",size:"fin",ylab:"Chance of reaching the semi-finals",slab:"Dot size is chance of reaching the final",sortKey:"sf"},
