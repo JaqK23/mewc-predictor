@@ -233,19 +233,19 @@ td.via{white-space:nowrap}
 <header class="hero">
   <div class="kicker">Microsoft Excel World Championship 2026 · Las Vegas</div>
   <h1>Pick five. Beat the field.</h1>
-  <p class="lede">Three free sweepstakes, one for each night of the MEWC finals. Choose one to see its players and make your picks.</p>
+  <p class="lede">Three free prediction games, one for each night of the MEWC finals. Choose one to see its players and make your picks.</p>
   <details class="newbie">
     <summary>New to the Excel World Championship? What the words mean</summary>
     <dl>
       <div><dt>MEWC</dt><dd>The Microsoft Excel World Championship. Players race to solve Excel puzzles, called cases. This year's finals are in Las Vegas.</dd></div>
       <div><dt>LCQR</dt><dd>Last Chance Qualifier Round. An open round on Monday where anyone in Las Vegas can enter. About 42 players win a place in the quarter-final.</dd></div>
       <div><dt>Quarter-final</dt><dd>98 players: 56 who already qualified plus about 42 from the LCQR. The top 16 go through.</dd></div>
-      <div><dt>Semi-finals and final</dt><dd>24 players reach the semi-finals. 12 reach the final. The final ranking decides the main sweepstake.</dd></div>
+      <div><dt>Semi-finals and final</dt><dd>24 players reach the semi-finals. 12 reach the final. The final ranking decides the main game.</dd></div>
       <div><dt>Skill rating</dt><dd>A model's estimate of how strong a player is. Higher is stronger.</dd></div>
       <div><dt>Going or not confirmed</dt><dd>Whether the player has said they are travelling to Las Vegas. Faded dots on the chart are not confirmed.</dd></div>
     </dl>
   </details>
-  <div class="tabs" id="tabs" role="group" aria-label="Choose a sweepstake"></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Choose a game"></div>
   <div class="rules-box" id="rules"></div>
   <div class="cd" id="cd"></div>
 </header>
@@ -264,7 +264,7 @@ td.via{white-space:nowrap}
     </div>
     <div>
       <div class="card sky" id="skybox">
-        <canvas id="sky" role="img" aria-label="Scatter of the players in this sweepstake: skill rating across, chance of progressing up, dot size shows how far they could go."></canvas>
+        <canvas id="sky" role="img" aria-label="Scatter of the players in this game: skill rating across, chance of progressing up, dot size shows how far they could go."></canvas>
         <div class="tip" id="tip"></div>
         <div class="legend" id="legend"></div>
       </div>
@@ -288,7 +288,7 @@ td.via{white-space:nowrap}
       <div id="entry" class="entry">
         <div class="frow"><input type="text" id="ename" maxlength="40" placeholder="Your name" autocomplete="name" aria-label="Your name"><input type="text" id="eteam" maxlength="40" placeholder="Team or group (optional)" aria-label="Team or group, optional" list="teams-dl"><datalist id="teams-dl"></datalist></div>
         <div class="frow"><button class="btn" id="submit" type="button">Submit my picks</button><span class="muted" id="estat"></span></div>
-        <p class="muted" style="font-size:.85rem">One entry per name in each sweepstake. Submit again before the deadline to change your picks. Add a team name to compare scores with your friends, family or club.</p>
+        <p class="muted" style="font-size:.85rem">One entry per name in each game. Submit again before the deadline to change your picks. Add a team name to compare scores with your friends, family or club.</p>
       </div>
       <textarea id="mine" readonly onclick="this.select()" aria-label="Your picks, ready to copy" style="margin-top:12px"></textarea>
     </div>
@@ -319,7 +319,7 @@ td.via{white-space:nowrap}
 <section id="table-section">
   <div class="sec-head">
     <h2 id="table-h">Player data</h2>
-    <p><span id="pool-n"></span> players in this sweepstake. Filter, sort, click a row to find the player on the chart, or download the table to dig in Excel. Skill is the model's strength rating. RTLV is the online ranked-battle series (rank 1 is best). percentages come from 20,000 simulations. * means a walk-in rating for a player the model has no rating for. Ranks are the RTLV global rankings (1 is best).</p>
+    <p><span id="pool-n"></span> players in this game. Filter, sort, click a row to find the player on the chart, or download the table to dig in Excel. Skill is the model's strength rating. RTLV is the online ranked-battle series (rank 1 is best). percentages come from 20,000 simulations. * means a walk-in rating for a player the model has no rating for. Ranks are the RTLV global rankings (1 is best).</p>
   </div>
   <div class="filters">
     <div class="frow"><input type="search" id="q" style="max-width:320px" placeholder="Search by name, country or route" autocomplete="off" aria-label="Search players"><select id="f-country" aria-label="Country"></select>
@@ -604,7 +604,7 @@ const BLURB={
 const FORM_LINKS={final:"",qf:"",lcqr:""};
 /* ====== EDIT HERE: the Google Apps Script web app address ====== */
 const API_URL="https://script.google.com/macros/s/AKfycbzwDFrhjDm9abZyv4GWIyKALgU-rBB5FZTSieI6JOOsHchePXAMy3DcKZdKrocfar-OUg/exec";
-/* Entry deadlines, in UTC (the UK is on UTC in December). After a deadline the sweepstake greys out and picks lock. */
+/* Entry deadlines, in UTC (the UK is on UTC in December). After a deadline the game greys out and picks lock. */
 const DEADLINES={final:"2026-12-02T22:00:00Z",qf:"2026-12-01T22:00:00Z",lcqr:"2026-12-01T01:00:00Z"}; /* 2 pm Wed, 2 pm Tue, 5 pm Mon, Las Vegas time */
 /* ========================================================================== */
 
@@ -632,7 +632,7 @@ const isClosed=k=>Date.now()>=Date.parse(DEADLINES[k]);
 function leftTxt(k){let ms=Date.parse(DEADLINES[k])-Date.now();if(ms<=0)return"Closed";const m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return (d?d+"d "+h+"h":h?h+"h "+mi+"m":mi+"m")+" left"}
 function updateTabs(){[...tabs.children].forEach(b=>{const c=isClosed(b.dataset.k);b.classList.toggle("closed",c);b.querySelector(".cc").textContent=(c?"Entries closed":closeTxt(b.dataset.k)+" · "+leftTxt(b.dataset.k))})}
 
-/* ---------- the three sweepstakes ---------- */
+/* ---------- the three games ---------- */
 const SW={
  final:{key:"final",no:1,name:"Final",head:"Final: top five, in order",when:"Wed 2 Dec, 6:30 pm Las Vegas time",close:"Closes Wed 2 Dec, 5 pm UK",ordered:true,
   rules:"The final has 12 players. Name the five you think will finish highest, in order. Right player in the right place scores 10, 8, 6, 4 and 2 for 1st to 5th. A right player in the wrong place scores 1. Perfect score 30. A bonus goes to whoever calls the most finalists. Winner gets 🍪🍪🍪 and bragging rights.",
@@ -646,7 +646,7 @@ const SW={
 };
 let cur="final";
 const S=()=>SW[cur];
-/* Tiers: players ranked by the sweepstake's chance measure, then rating. Tier 1 = top 5, 2 = next 5, 3 = next 10, 4 = next 20, 5 = the rest. Fixed at page load. */
+/* Tiers: players ranked by the game's chance measure, then rating. Tier 1 = top 5, 2 = next 5, 3 = next 10, 4 = next 20, 5 = the rest. Fixed at page load. */
 const TIER_CUT=[5,10,20,40];
 Object.values(SW).filter(s=>s.key!=="final").forEach(s=>{PLAYERS.filter(p=>s.pool(p)&&s.pick(p)).sort((a,b)=>b[s.y]-a[s.y]||b.rating-a.rating).forEach((p,i)=>{p.tier=p.tier||{};p.tier[s.key]=1+TIER_CUT.filter(c=>i>=c).length})});
 const tiered=(k=cur)=>k!=="final";
@@ -656,13 +656,13 @@ const tierTaken=(t,k=cur)=>mine[k].some(n=>tierOf(byNm(n),k)===t);
 let showHome=false;
 const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home");
 
-/* ---------- sweepstake cards ---------- */
+/* ---------- game cards ---------- */
 const tabs=$("tabs");
 ["lcqr","qf","final"].map(k=>SW[k]).forEach(s=>{const b=document.createElement("button");b.type="button";b.className="tab t-"+s.key;b.dataset.k=s.key;
-  b.innerHTML=`<span class="cn">Sweepstake ${s.no}${s.no===1?" · Main":""}</span><b>${esc(s.head)}</b><span class="cw">${esc(s.when)}</span><span class="cc"></span>`;
+  b.innerHTML=`<span class="cn">Game ${s.no}${s.no===1?" · Main":""}</span><b>${esc(s.head)}</b><span class="cw">${esc(s.when)}</span><span class="cc"></span>`;
   b.addEventListener("click",()=>choose(s.key));tabs.appendChild(b)});
 
-/* ---------- route diagram (reverse sankey), drawn only as far as the chosen sweepstake ---------- */
+/* ---------- route diagram (reverse sankey), drawn only as far as the chosen game ---------- */
 function route(stage){
   const k=1.2,TEAL="#0a9a96",NAVY="#0b2a4a",PALE="#d3e0e9",MUT="#566f86",H=26,Y=[40,196,352,508];
   const o=[];
@@ -766,7 +766,7 @@ function setPin(p){
   pin.innerHTML=`<div class="pin-top"><div><h3>${esc(disp(p))}</h3><span class="muted">${esc([p.country,p.via].filter(Boolean).join(" · ")||TAGS[p.t].n)}${p.st==="tbc"?" · not confirmed for Vegas":""}${p.st==="home"?" · staying home":""}</span></div>
   <button class="add" type="button" id="pinadd" ${(!can||dup||full||tt)?"disabled":""}>${dup?"In my picks":tt?`Tier ${pt} already picked`:can?(pt?`Add to my picks (Tier ${pt})`:"Add to my picks"):"Not available"}</button></div>
   ${BLURB[p.name]?`<span>${esc(BLURB[p.name])}</span>`:""}
-  <span class="muted">Rated #${r} of ${pool.length} players in this sweepstake (${sgn(p.rating)}${p.walkin?", walk-in rating":""}). Semi-finals ${sfTxt(p)} · Final ${fmtPct(p.fin)} · Title ${fmtPct(p.wc)}.</span>${p.r26?`<span class="muted">RTLV ranking: #${p.r26} in 2026${p.r25?`, #${p.r25} in 2025`:""}${p.r24?`, #${p.r24} in 2024`:""}${p.avg?`. Average battle score ${p.avg} over ${p.pl} battles in 2026.`:"."}</span>`:(p.r25||p.r24?`<span class="muted">RTLV ranking: ${[p.r25&&"#"+p.r25+" in 2025",p.r24&&"#"+p.r24+" in 2024"].filter(Boolean).join(", ")}.</span>`:"")}`;
+  <span class="muted">Rated #${r} of ${pool.length} players in this game (${sgn(p.rating)}${p.walkin?", walk-in rating":""}). Semi-finals ${sfTxt(p)} · Final ${fmtPct(p.fin)} · Title ${fmtPct(p.wc)}.</span>${p.r26?`<span class="muted">RTLV ranking: #${p.r26} in 2026${p.r25?`, #${p.r25} in 2025`:""}${p.r24?`, #${p.r24} in 2024`:""}${p.avg?`. Average battle score ${p.avg} over ${p.pl} battles in 2026.`:"."}</span>`:(p.r25||p.r24?`<span class="muted">RTLV ranking: ${[p.r25&&"#"+p.r25+" in 2025",p.r24&&"#"+p.r24+" in 2024"].filter(Boolean).join(", ")}.</span>`:"")}`;
   $("pinadd").addEventListener("click",()=>addPick(p.name));
   draw();
 }
@@ -780,7 +780,7 @@ function renderFive(){
   const s=S(),m=mine[cur];slotsEl.innerHTML="";
   for(let i=0;i<5;i++){const li=document.createElement("li");const n=s.ordered?m[i]:m.find(x=>tierOf(byNm(x))===i+1);li.className="slot"+(n?" full":"");
     li.innerHTML=`<span class="n">${i+1}${s.ordered?`<small class="pts">${POINTS[i]} pts</small>`:""}</span><span class="nm${n?"":" empty"}">${n?esc(short(n))+(tiered()?` <span class="badge tierb">Tier ${tierOf(byNm(n))}</span>`:""):(s.ordered?"Empty":`Tier ${i+1}: empty`)}</span><span class="tools">${n?((s.ordered?`<button type="button" data-a="up" data-i="${i}" aria-label="Move up">↑</button><button type="button" data-a="down" data-i="${i}" aria-label="Move down">↓</button>`:"")+`<button type="button" data-a="del" data-i="${i}" aria-label="Remove">×</button>`):""}</span>`;slotsEl.appendChild(li)}
-  mineTa.value=m.length?(`My picks for Sweepstake ${s.no} (${s.name}):\n`+m.map((n,i)=>s.ordered?`${i+1}. ${short(n)}`:`Tier ${tierOf(byNm(n))}: ${short(n)}`).join("\n")):"";
+  mineTa.value=m.length?(`My picks for Game ${s.no} (${s.name}):\n`+m.map((n,i)=>s.ordered?`${i+1}. ${short(n)}`:`Tier ${tierOf(byNm(n))}: ${short(n)}`).join("\n")):"";
   renderPick();if(pinned)setPin(pinned);
 }
 slotsEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=mine[cur],i=+b.dataset.i,a=b.dataset.a;if(a==="del"){if(S().ordered)m.splice(i,1);else{const j=m.findIndex(x=>tierOf(byNm(x))===i+1);if(j>=0)m.splice(j,1)}}else if(a==="up"&&i>0)[m[i-1],m[i]]=[m[i],m[i-1]];else if(a==="down"&&i<m.length-1)[m[i+1],m[i]]=[m[i],m[i+1]];renderFive()});
@@ -884,7 +884,7 @@ $("dl").addEventListener("click",async()=>{
   if(!saved){const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 });
 
-/* ---------- choose a sweepstake ---------- */
+/* ---------- choose a game ---------- */
 function choose(k,fromHash){
   cur=k;const s=S();
   [...tabs.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));updateTabs();
@@ -892,14 +892,14 @@ function choose(k,fromHash){
   $("route").innerHTML=route(s.stage);
   $("rkey").innerHTML=(s.stage>1?'<span><i style="background:#0a9a96"></i>Came through from the round before</span><span><i style="background:#0b2a4a"></i>Straight in</span>':'<span><i style="background:#0a9a96"></i>Goes through</span>')+'<span><i style="background:#d3e0e9"></i>Does not go through</span>';
   $("pool-n").textContent=poolOf().length;
-  $("stage-h").textContent=`Sweepstake ${s.no}: who can score`;
+  $("stage-h").textContent=`Game ${s.no}: who can score`;
   $("stage-p").textContent=`Each dot is a player. Further right means stronger. Higher means more likely to ${s.y==="fin"?"reach the final":"reach the semi-finals"}. ${s.slab.replace("Dot size is chance of","Bigger means a better chance of")}. Faded dots are not confirmed for Las Vegas. Tap a dot for details.`;
   const used=new Set(poolOf().map(p=>p.t));
   $("legend").innerHTML=["S","Q","L"].filter(t=>used.has(t)).map(t=>`<span><i class="dot" style="background:${TAGS[t].c}"></i>${t==="S"?"Straight into the semi-finals":t==="Q"?"Has a quarter-final seat":"LCQR hopeful: needs to win a place on Monday"}</span>`).join("")+'<span><i class="dot" style="background:#fff;opacity:.35"></i>Faded: not confirmed for Las Vegas</span>';
-  $("pick-h").textContent=`Your picks for Sweepstake ${s.no}`;
+  $("pick-h").textContent=`Your picks for Game ${s.no}`;
   $("pick-p").textContent=s.ordered?"Order matters: your 1st pick scores most. Use the arrows to reorder.":"Pick one player from each tier. Order does not matter. Their scores are added up.";
-  if(isClosed(k))$("pick-p").textContent="Entries are closed for this sweepstake. You can still explore the players.";
-  $("table-h").textContent=`Player data: ${s.name} sweepstake`;
+  if(isClosed(k))$("pick-p").textContent="Entries are closed for this game. You can still explore the players.";
+  $("table-h").textContent=`Player data: ${s.name} game`;
   F.q="";F.tags.clear();F.st.clear();F.country="";F.min=0;$("q").value="";pq.value="";showAll=false;sortKey=s.sortKey;sortDir=-1;
   $("f-home").checked=showHome;buildFilters();renderTable();
   const pool=poolOf();pinned=null;
