@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEWC 2026 Predictor</title>
+<title>MEWC 2026 Predictor game</title>
+<meta name="description" content="Free prediction game for the MEWC 2026 finals in Las Vegas. Pick five, beat the field.">
+<meta property="og:title" content="MEWC 2026 Predictor game">
+<meta property="og:description" content="Free prediction game for the Microsoft Excel World Championship 2026 finals. Pick five, beat the field. Play with friends and family.">
 <style>
 /* Layout idea: white page, navy type, teal accents; one navy "night sky" panel holds the data art. Sections: road, sky, title share, cards, your five, full table. System fonts only, so it renders the same on a locked-down work PC. */
 :root{
@@ -231,9 +234,10 @@ td.via{white-space:nowrap}
 <div class="wrap">
 
 <header class="hero">
-  <div class="kicker">Microsoft Excel World Championship 2026 · Las Vegas</div>
+  <div class="kicker">MEWC 2026 Predictor game · Las Vegas</div>
   <h1>Pick five. Beat the field.</h1>
-  <p class="lede">Three free prediction games, one for each night of the MEWC finals. Choose one to see its players and make your picks.</p>
+  <p class="lede">The MEWC 2026 Predictor game: three free games, one for each night of the Microsoft Excel World Championship finals. Choose one to see its players and make your picks. Share it with friends and family, and add a team name to compare scores.</p>
+  <div class="frow"><button class="btn" id="share" type="button">Share the Predictor game</button><span class="muted" id="share-s"></span></div>
   <details class="newbie">
     <summary>New to the Excel World Championship? What the words mean</summary>
     <dl>
@@ -1032,6 +1036,11 @@ tick();setInterval(tick,1000);
 refresh();setInterval(refresh,60000);
 })();
 
+
+document.getElementById("share").addEventListener("click",async()=>{const url="https://jaqk23.github.io/mewc-predictor/",st=document.getElementById("share-s");
+  const data={title:"MEWC 2026 Predictor game",text:"Pick five for the Microsoft Excel World Championship finals and see if you can beat me.",url};
+  try{if(navigator.share){await navigator.share(data);return}}catch(_){return}
+  try{await navigator.clipboard.writeText(url);st.textContent="Link copied. Paste it anywhere."}catch(_){st.textContent=url}});
 </script>
 </body>
 </html>
