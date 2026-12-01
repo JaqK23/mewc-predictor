@@ -591,7 +591,23 @@ Amber Johnson|L|-1.51w|0|0|0
 Klinsmann Langhanz|L|-1.51w|0|0|0
 Teagan Parkin|L|-1.51w|0|0|0
 Laura Sofia Gomez|L|-1.51w|0|0|0
-Juan David Torres Murcia|L|-1.51w|0|0|0`;
+Juan David Torres Murcia|L|-1.51w|0|0|0
+Weitao Shi|L|-1.51w|0|0|0
+David Brown|L|-1.51w|0|0|0
+Langdon Stutzman|L|-1.51w|0|0|0
+Christopher Sacher|L|-1.51w|0|0|0
+Alyssia Menezes|L|-1.51w|0|0|0
+Songglod Petchamras|L|-1.51w|0|0|0
+Jake Pappas|L|-1.51w|0|0|0
+Tori Humler|L|-1.51w|0|0|0
+Faniry Randrianalison|L|-1.51w|0|0|0
+Carter Bouchard|L|-1.51w|0|0|0
+Joakim Brunzell|L|-1.51w|0|0|0
+Justin Cloud|L|-1.51w|0|0|0
+Cesar Rager|L|-1.51w|0|0|0
+Dwayne Safer|L|-1.51w|0|0|0
+Anubhav Ammangi|L|-1.51w|0|0|0
+Arsh Dodiyani|L|-1.51w|0|0|0`;
 
 /* country | route, for everyone on the published line-up lists */
 const INFO={
@@ -627,6 +643,10 @@ const PLAYERS=RAW.split("\n").filter(l=>!l.startsWith("#")).map((l,i)=>{const p=
   return{id:i,name:p[0],t:p[1],st,rating:parseFloat(p[2]),walkin:w,sf:+p[3],fin:+p[4],wc:+p[5],country:inf[0]||(EXTRA[p[0]]&&EXTRA[p[0]][6])||"",r26:EXTRA[p[0]]?EXTRA[p[0]][0]:null,nat:EXTRA[p[0]]?EXTRA[p[0]][1]:null,pl:EXTRA[p[0]]?EXTRA[p[0]][2]:null,avg:EXTRA[p[0]]?EXTRA[p[0]][3]:null,r25:EXTRA[p[0]]?EXTRA[p[0]][4]:null,r24:EXTRA[p[0]]?EXTRA[p[0]][5]:null,via:inf[1]||(p[1]==="L"?"Last chance qualifier":"")}
 });
 PLAYERS.slice().sort((a,b)=>b.rating-a.rating).forEach((p,i)=>p.rank=i+1);
+/* LCQR result (1 Dec): these 42 won quarter-final places. Other LCQR hopefuls are out. */
+const LCQR_Q=["Ben Carr", "Alan Belmore", "Jackson Newton", "Anup Agarwal", "Jacob Andrews", "Ben deLeon", "Jacob Labkovski", "Chien-Chi He", "Nick Boberg", "Mikoja Rakotoalisoa", "Harry Watson", "Weitao Shi", "David Brown", "Martin Morissette", "Sameer Jagetia", "Coby Dombrowsky", "Lianna Gerrish", "Latasha Tappin", "Fritz Burkhardt", "Langdon Stutzman", "Ricardo Domínguez", "Christopher Sacher", "Nick Lowman", "David Nordstrom", "Cameron Fraser", "Thanasis Dogramatzidis", "James McQueen", "Alyssia Menezes", "Songglod Petchamras", "Federico Landonio", "Jake Pappas", "Tori Humler", "Faniry Randrianalison", "Carter Bouchard", "Joakim Brunzell", "Justin Cloud", "Julian Poeltl", "Cesar Rager", "Teagan Parkin", "Dwayne Safer", "Anubhav Ammangi", "Arsh Dodiyani"];
+const _lq=new Set(LCQR_Q.map(x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()));
+PLAYERS.forEach(p=>{if(p.t==="L"){const k=p.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/"/g,"").toLowerCase();p.lq=_lq.has(k);p.elim=!p.lq;if(p.lq){p.via="LCQR qualifier"}}});
 const fmtPct=v=>v===0?"0%":(v<0.1?"<0.1%":(v>=10?v.toFixed(0):v.toFixed(1))+"%");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const short=n=>n.replace(/"/g,"");
@@ -661,7 +681,7 @@ const tierOf=(p,k=cur)=>p&&p.tier?p.tier[k]||null:null;
 const byNm=n=>PLAYERS.find(p=>p.name===n);
 const tierTaken=(t,k=cur)=>mine[k].some(n=>tierOf(byNm(n),k)===t);
 let showHome=false;
-const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home");
+const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home").filter(p=>cur==="lcqr"||!p.elim);
 
 /* ---------- game cards ---------- */
 const tabs=$("tabs");
