@@ -935,6 +935,7 @@ function choose(k,fromHash){
   layout();
   const topp=pool.slice().sort((a,b)=>b[s.y]-a[s.y]||b.rating-a.rating)[0];setPin(topp);
   if(!fromHash){try{history.replaceState(null,"","#"+k)}catch(_){}}
+  if(window.__onChoose)window.__onChoose();
 }
 window.addEventListener("resize",()=>{layout()});
 setInterval(()=>{updateTabs();$("rules")&&0},30000);
@@ -976,7 +977,10 @@ function scored(k){
 }
 const cmp=k=>(a,b)=>b.t-a.t||(k==="final"?(b.called-a.called||b.pts-a.pts):(b.best-a.best))||a.time-b.time;
 /* leaderboard */
-function board(){
+const PROVISIONAL={qf:"Provisional: quarter-final round 1 of 2. Final scores after round 2."};
+function placeBoard(){const c=isClosed(cur),b=$("board-section"),st=$("stage-section"),f=$("five-section");
+  if(c){st.parentNode.insertBefore(b,st);f.hidden=true}else{const at=$("attend-section");at.parentNode.insertBefore(b,at);f.hidden=false}}
+function board(){placeBoard();
   const k=cur,el=$("board"),team=$("bteam").value;
   $("board-h").textContent="Leaderboard: "+SW[k].name;
   if(!API_URL){$("board-p").textContent="Entries open soon.";el.innerHTML="";$("bcount").textContent="";return}
@@ -996,12 +1000,14 @@ function board(){
     return;
   }
   const r=rows.map(e=>Object.assign({e},score(e))).sort(cmp(k));
+  const prov=PROVISIONAL[k]?PROVISIONAL[k]+" ":"";
   const best=Math.max(...r.map(x=>x.called));
   
-  $("board-p").textContent=(k==="final"?"Ranked by score. Ties go to most finalists called, then the picks' total final points, then the earliest entry. ★ marks the most finalists called (the bonus).":"Ranked by total score. Ties go to the best single pick, then the earliest entry.")+" Winner gets "+({final:"🍪🍪🍪",qf:"🍪🍪",lcqr:"🍪"})[k]+" and bragging rights.";
+  $("board-p").textContent=prov+(k==="final"?"Ranked by score. Ties go to most finalists called, then the picks' total final points, then the earliest entry. ★ marks the most finalists called (the bonus).":"Ranked by total score. Ties go to the best single pick, then the earliest entry.")+" Winner gets "+({final:"🍪🍪🍪",qf:"🍪🍪",lcqr:"🍪"})[k]+" and bragging rights.";
   el.innerHTML="<div class='tbl'><table style='min-width:0'><thead><tr><th>#</th><th>Name</th>"+(teamCol?"<th>Team</th>":"")+"<th class='num'>Score</th>"+(k==="final"?"<th class='num'>Finalists called</th><th class='num'>Picks' points</th>":"<th class='num'>Best pick</th>")+"<th>Picks</th></tr></thead><tbody>"+r.map((x,i)=>{const place=i+1;return "<tr><td>"+place+(place===1?" 🍪":"")+"</td><td><b>"+nm(x.e.name)+"</b></td>"+(teamCol?"<td>"+nm(x.e.team)+"</td>":"")+"<td class='num'><b>"+x.t+"</b></td>"+(k==="final"?"<td class='num'>"+x.called+(x.called===best&&best>0?" ★":"")+"</td><td class='num'>"+x.pts+"</td>":"<td class='num'>"+x.best+"</td>")+"<td style='white-space:normal'>"+(x.e.picks||[]).map(nm).join(", ")+"</td></tr>"}).join("")+"</tbody></table></div>";
 }
 $("bteam").addEventListener("change",board);
+window.__onChoose=()=>{try{board()}catch(_){}};
 
 /* attendance */
 PLAYERS.forEach(p=>{p.st0=p.st});
