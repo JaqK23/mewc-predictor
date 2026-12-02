@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEWC 2026 results</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;color:#fff;font-family:"Segoe UI",Calibri,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0fb336 0,#096a25 14%,#03200d 45%,#000 100%);padding:10px 6px 24px}html{background:#000}
+h1{font-size:20px;text-align:center;letter-spacing:.5px;text-shadow:0 0 12px #39ff14}
+.sub{text-align:center;font-size:12px;color:#b7f5c3;margin:2px 0 8px}
+.tabs{display:flex;gap:6px;margin:0 auto 8px;max-width:520px}
+.tabs button{flex:1;padding:9px 4px;font:700 14px inherit;font-family:inherit;color:#fff;background:#0b3a1a;border:2px solid #39ff14;border-radius:10px}
+.tabs button.on{background:#39ff14;color:#022b0f}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12px;margin-bottom:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.board{background:rgba(0,40,12,.72);border:1px solid #1f9d3f;border-radius:12px;padding:5px;column-count:2;column-gap:5px}
+@media(min-width:760px){.board.three{column-count:3}}
+.r{break-inside:avoid;display:flex;align-items:center;gap:4px;height:24px;margin-bottom:2px;padding:0 4px 0 0;font-size:11px;letter-spacing:-.15px;font-weight:700;background:linear-gradient(90deg,#0d7a2b,#0a5a20);border-bottom:1px solid #7dff9a55;overflow:hidden;white-space:nowrap}
+.r b{flex:0 0 23px;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:0;background:#1b8f3d;color:#fff}
+.r span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.r em{font-style:normal;font-variant-numeric:tabular-nums}
+.r.semi b{background:#39ff14;color:#022b0f}
+.r.prize b{background:#ffd23f;color:#3a2a00}
+.r.out{opacity:.78}
+.cut{break-inside:avoid;height:20px;margin:3px 0;font-size:10.5px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:6px;color:#39ff14}
+.cut::after{content:"";flex:1;height:3px;background:#39ff14;border-radius:2px;box-shadow:0 0 6px #39ff14}
+.cut.p{color:#ffd23f}.cut.p::after{background:#ffd23f;box-shadow:0 0 6px #ffd23f}
+.wc{font-size:9px;background:#ffd23f;color:#3a2a00;border-radius:8px;padding:1px 5px;margin-left:4px}
+.foot{text-align:center;font-size:11px;color:#b7f5c3;margin-top:8px}
+</style></head><body>
+<h1>MEWC 2026 RESULTS</h1>
+<div class="sub">Las Vegas finals</div>
+<div class="tabs"><button id="t1" class="on">Quarter-finals</button><button id="t2">LCQR</button></div>
+<div class="key" id="key"></div>
+<div class="board" id="b"></div>
+<div class="foot" id="f"></div>
+<script>
+const QF=[["Ha Dang", 2071], ["Nick Boberg", 2016], ["Zhang Yunyi", 1990], ["Benjamin Weber", 1931], ["Anup Agarwal", 1921], ["Jack Franken", 1905], ["Alan Belmore", 1903], ["Eric Ashton", 1860], ["Ben Gutscher", 1833], ["Tim Froelich", 1818], ["Hadyn Wiseman", 1803], ["Michael Jarman", 1767], ["Alexander Freedman", 1763], ["William Freestone", 1760], ["Timothy Shue", 1752], ["Helen Dupree", 1707], ["Juan José Cifuentes", 1691], ["Danendra Lohanata", 1632], ["Kenny Worrell", 1627], ["Nick Lowman", 1618], ["Lorenzo Foti", 1604], ["Yong Chin Tan", 1602], ["Adam Jacobson", 1591], ["Grayson Huynh", 1587], ["Jean Wolleh", 1582], ["Ben deLeon", 1562], ["Jackson Newton", 1555], ["Harry Watson", 1531], ["Chris Clarke", 1520], ["Amanda Williams", 1512], ["Peter Scharl", 1500], ["Adam Carter", 1496], ["Samir Asadov", 1451], ["Yiwei Cao", 1451], ["Elena Thai", 1448], ["Tim Jacks", 1440], ["David Montani Schnickmann", 1375], ["Martin Morissette", 1328], ["Jeremy Freelove", 1322], ["Martin Masdupuy", 1308], ["Jasper van Merle", 1283], ["Gabriel \"Gabe\" Sotero", 1281], ["Jacob Andrews", 1270], ["Jaden Amatuzzo", 1254], ["Ben Carr", 1251], ["Latasha Tappin", 1221], ["Patrick Chatain", 1215], ["Jacob Labkovski", 1214], ["Ella Boberg", 1209], ["Lianna Gerrish", 1205], ["Andy Heybruch", 1200], ["Ben Taylor", 1200], ["Julian Poeltl", 1197], ["Cheyne Buckley", 1197], ["Fritz Burkhardt", 1195], ["Federico Landonio", 1181], ["Coby Dombrowsky", 1152], ["Aditya Kumar Darak", 1150], ["Cameron Fraser", 1131], ["Sameer Jagetia", 1120], ["Joy Andriamalala", 1115], ["Cesar Rager", 1089], ["David Brown", 1084], ["Marton Hunyady", 1075], ["Danny Whittaker", 1074], ["David Nordstrom", 1038], ["Mikoja Rakotoalisoa", 1037], ["Christopher Sacher", 1035], ["James Thai", 1017], ["Chien-Chi He", 1008], ["Thanasis Dogramatzidis", 1002], ["Stevenson Yu", 997], ["Thomas Marcelo", 986], ["Maciej Kutera", 943], ["Ricardo Domínguez", 931], ["James McQueen", 928], ["Anubhav Ammangi", 919], ["Vincent Morin", 909], ["Joakim Brunzell", 907], ["Tanguy Prodault", 862], ["Janis Beikmanis", 857], ["Teagan Parkin", 854], ["Jake Pappas", 838], ["Diego Montt", 799], ["Dwayne Safer", 785], ["Langdon Stutzman", 785], ["Weitao Shi", 773], ["Alyssia Menezes", 765], ["Carter Bouchard", 727], ["Tori Humler", 707], ["Faniry Randrianalison", 707], ["Arsh Dodiyani", 701], ["Jean-Michel Oost", 636], ["Justin Cloud", 619], ["Rustam Aliyev", 570], ["Songglod Petchamras", 523], ["Valy Greavu", 421]],LC=[["Ben Carr", 1158], ["Alan Belmore", 1116], ["Jackson Newton", 1061], ["Anup Agarwal", 1036], ["Jacob Andrews", 1030], ["Ben deLeon", 1025], ["Jacob Labkovski", 1010], ["Chien-Chi He", 1001], ["Nick Boberg", 997], ["Mikoja Rakotoalisoa", 963], ["Harry Watson", 956], ["Weitao Shi", 914], ["David Brown", 912], ["Martin Morissette", 868], ["Sameer Jagetia", 868], ["Coby Dombrowsky", 844], ["Lianna Gerrish", 837], ["Latasha Tappin", 835], ["Fritz Burkhardt", 824], ["Langdon Stutzman", 822], ["Ricardo Domínguez", 821], ["Christopher Sacher", 800], ["Nick Lowman", 796], ["David Nordstrom", 782], ["Cameron Fraser", 780], ["Thanasis Dogramatzidis", 772], ["James McQueen", 772], ["Alyssia Menezes", 757], ["Songglod Petchamras", 752], ["Federico Landonio", 746], ["Jake Pappas", 732], ["Tori Humler", 730], ["Faniry Randrianalison", 724], ["Carter Bouchard", 722], ["Joakim Brunzell", 710], ["Justin Cloud", 704], ["Julian Poeltl", 698], ["Cesar Rager", 689], ["Teagan Parkin", 684], ["Dwayne Safer", 680], ["Anubhav Ammangi", 680], ["Arsh Dodiyani", 680]];
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function show(k){
+ t1.className=k==="qf"?"on":"";t2.className=k==="lc"?"on":"";
+ let h="";
+ if(k==="qf"){
+  key.innerHTML='<span><i style="background:#39ff14"></i>Top 17: semi-finals</span><span><i style="background:#ffd23f"></i>Top 43: prize money</span>';
+  QF.forEach((p,i)=>{const n=i+1,c=n<=17?"semi":n<=43?"prize":"out";
+   h+=`<div class="r ${c}"><b>${n}</b><span>${esc(p[0])}</span><em>${p[1].toLocaleString("en-GB")}</em></div>`;
+   if(n===17)h+='<div class="cut">TOP 17 THROUGH</div>';
+   if(n===43)h+='<div class="cut p">TOP 43 IN THE MONEY</div>';});
+  f.textContent="Round 1 + round 2 combined. Seven seeded players join the 17 in the semis (24 in total).";
+  b.className="board three";
+ }else{
+  key.innerHTML='<span><i style="background:#39ff14"></i>Qualified for the quarter-finals (42)</span>';
+  LC.forEach((p,i)=>{const n=i+1;
+   h+=`<div class="r semi"><b>${n}</b><span>${esc(p[0])}${n>=40?'<span class="wc">wildcard</span>':""}</span><em>${p[1].toLocaleString("en-GB")}</em></div>`;});
+  f.textContent="Last three tied on score and time, so all took wildcard spots.";
+  b.className="board";
+ }
+ b.innerHTML=h;
+ try{history.replaceState(null,"","#"+k)}catch(e){}
+}
+t1.onclick=()=>show("qf");t2.onclick=()=>show("lc");
+show(location.hash==="#lc"?"lc":"qf");
+</script></body></html>
