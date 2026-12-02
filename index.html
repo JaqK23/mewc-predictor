@@ -681,11 +681,7 @@ const tierOf=(p,k=cur)=>p&&p.tier?p.tier[k]||null:null;
 const byNm=n=>PLAYERS.find(p=>p.name===n);
 const tierTaken=(t,k=cur)=>mine[k].some(n=>tierOf(byNm(n),k)===t);
 let showHome=false;
-/* QF result (2 Dec): these 17 reach the semi-finals, joining the straight-in semi-finalists. */
-const QF_Q=["Ha Dang", "Zhang Yunyi", "Nick Boberg", "Benjamin Weber", "Anup Agarwal", "Alan Belmore", "Jack Franken", "Timothy Shue", "Eric Ashton", "Ben Gutscher", "Alexander Freedman", "Hadyn Wiseman", "Tim Froelich", "Jasper van Merle", "Peter Scharl", "Michael Jarman", "William Freestone"];
-const _qq=new Set(QF_Q.map(x=>x.replace(/"/g,"")));
-PLAYERS.forEach(p=>{if(p.t!=="S"&&!_qq.has(p.name.replace(/"/g,"")))p.qout=true;else if(p.t!=="S")p.via="Quarter-final qualifier"});
-const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home").filter(p=>cur==="lcqr"||!p.elim).filter(p=>cur!=="final"||!p.qout);
+const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home").filter(p=>cur==="lcqr"||!p.elim);
 
 /* ---------- game cards ---------- */
 const tabs=$("tabs");
