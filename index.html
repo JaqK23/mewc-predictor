@@ -681,7 +681,11 @@ const tierOf=(p,k=cur)=>p&&p.tier?p.tier[k]||null:null;
 const byNm=n=>PLAYERS.find(p=>p.name===n);
 const tierTaken=(t,k=cur)=>mine[k].some(n=>tierOf(byNm(n),k)===t);
 let showHome=false;
-const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home").filter(p=>cur==="lcqr"||!p.elim);
+/* QF result (2 Dec, rounds 1 + 2): these 17 reach the semi-finals, joining the straight-in semi-finalists. */
+const QF_Q=["Ha Dang", "Nick Boberg", "Zhang Yunyi", "Benjamin Weber", "Anup Agarwal", "Jack Franken", "Alan Belmore", "Eric Ashton", "Ben Gutscher", "Tim Froelich", "Hadyn Wiseman", "Michael Jarman", "Alexander Freedman", "William Freestone", "Timothy Shue", "Helen Dupree", "Juan José Cifuentes"];
+const _qq=new Set(QF_Q.map(x=>x.replace(/"/g,"")));
+PLAYERS.forEach(p=>{if(p.t!=="S"&&!_qq.has(p.name.replace(/"/g,"")))p.qout=true;else if(p.t!=="S")p.via="Quarter-final qualifier"});
+const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home").filter(p=>cur==="lcqr"||!p.elim).filter(p=>cur!=="final"||!p.qout);
 
 /* ---------- game cards ---------- */
 const tabs=$("tabs");
@@ -977,7 +981,7 @@ function scored(k){
 }
 const cmp=k=>(a,b)=>b.t-a.t||(k==="final"?(b.called-a.called||b.pts-a.pts):(b.best-a.best))||a.time-b.time;
 /* leaderboard */
-const PROVISIONAL={qf:"Provisional: quarter-final round 1 of 2. Final scores after round 2."};
+const PROVISIONAL={};
 function placeBoard(){const c=isClosed(cur),b=$("board-section"),st=$("stage-section"),f=$("five-section");
   if(c){st.parentNode.insertBefore(b,st);f.hidden=true}else{const at=$("attend-section");at.parentNode.insertBefore(b,at);f.hidden=false}}
 function board(){placeBoard();
@@ -1003,7 +1007,7 @@ function board(){placeBoard();
   const prov=PROVISIONAL[k]?PROVISIONAL[k]+" ":"";
   const best=Math.max(...r.map(x=>x.called));
   
-  $("board-p").textContent=prov+(k==="final"?"Ranked by score. Ties go to most finalists called, then the picks' total final points, then the earliest entry. ★ marks the most finalists called (the bonus).":"Ranked by total score. Ties go to the best single pick, then the earliest entry.")+" Winner gets "+({final:"🍪🍪🍪",qf:"🍪🍪",lcqr:"🍪"})[k]+" and bragging rights.";
+  $("board-p").textContent=prov+(k==="final"?"Ranked by score. Ties go to most finalists called, then the picks' total final points, then the earliest entry. ★ marks the most finalists called (the bonus).":"Ranked by total score. Ties go to the best single pick, then the earliest entry."+(k==="qf"?" QF scores are rounds 1 and 2 combined.":""))+" Winner gets "+({final:"🍪🍪🍪",qf:"🍪🍪",lcqr:"🍪"})[k]+" and bragging rights.";
   el.innerHTML="<div class='tbl'><table style='min-width:0'><thead><tr><th>#</th><th>Name</th>"+(teamCol?"<th>Team</th>":"")+"<th class='num'>Score</th>"+(k==="final"?"<th class='num'>Finalists called</th><th class='num'>Picks' points</th>":"<th class='num'>Best pick</th>")+"<th>Picks</th></tr></thead><tbody>"+r.map((x,i)=>{const place=i+1;return "<tr><td>"+place+(place===1?" 🍪":"")+"</td><td><b>"+nm(x.e.name)+"</b></td>"+(teamCol?"<td>"+nm(x.e.team)+"</td>":"")+"<td class='num'><b>"+x.t+"</b></td>"+(k==="final"?"<td class='num'>"+x.called+(x.called===best&&best>0?" ★":"")+"</td><td class='num'>"+x.pts+"</td>":"<td class='num'>"+x.best+"</td>")+"<td style='white-space:normal'>"+(x.e.picks||[]).map(nm).join(", ")+"</td></tr>"}).join("")+"</tbody></table></div>";
 }
 $("bteam").addEventListener("change",board);
