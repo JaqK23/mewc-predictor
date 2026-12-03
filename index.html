@@ -685,7 +685,10 @@ let showHome=false;
 const QF_Q=["Ha Dang", "Nick Boberg", "Zhang Yunyi", "Benjamin Weber", "Anup Agarwal", "Jack Franken", "Alan Belmore", "Eric Ashton", "Ben Gutscher", "Tim Froelich", "Hadyn Wiseman", "Michael Jarman", "Alexander Freedman", "William Freestone", "Timothy Shue", "Helen Dupree", "Juan José Cifuentes"];
 const _qq=new Set(QF_Q.map(x=>x.replace(/"/g,"")));
 PLAYERS.forEach(p=>{if(p.t!=="S"&&!_qq.has(p.name.replace(/"/g,"")))p.qout=true;else if(p.t!=="S")p.via="Quarter-final qualifier"});
-const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home").filter(p=>cur==="lcqr"||!p.elim).filter(p=>cur!=="final"||!p.qout);
+const SF_Q=["Diarmuid Early","Benjamin Weber","Jack Franken","Eric Ashton","Zhang Yunyi","Nick Boberg","Sergio Trifiletti","Andrew Ngai","Ha Dang","Hadyn Wiseman","Ben Gutscher","Tim Froelich"];
+const _sf=new Set(SF_Q);
+PLAYERS.forEach(p=>{if(_sf.has(p.name.replace(/"/g,"")))p.via="Finalist";else p.sfout=true});
+const poolOf=()=>PLAYERS.filter(S().pool).filter(p=>showHome||p.st!=="home").filter(p=>cur==="lcqr"||!p.elim).filter(p=>cur!=="final"||(!p.qout&&!p.sfout));
 
 /* ---------- game cards ---------- */
 const tabs=$("tabs");
